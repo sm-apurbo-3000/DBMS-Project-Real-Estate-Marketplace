@@ -1,0 +1,600 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1
+-- Generation Time: Apr 27, 2024 at 10:47 AM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+--
+-- Database: `real_estate_marketplace`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `advertisement`
+--
+
+CREATE TABLE `advertisement` (
+  `Ad_id` int(11) NOT NULL,
+  `Start_date` date DEFAULT NULL,
+  `End_date` date DEFAULT NULL,
+  `Budget` int(11) DEFAULT NULL,
+  `Status` enum('Up','Down') DEFAULT NULL,
+  `Property_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `agency`
+--
+
+CREATE TABLE `agency` (
+  `Agency_id` int(11) NOT NULL,
+  `Name` varchar(255) DEFAULT NULL,
+  `Address` varchar(255) DEFAULT NULL,
+  `License_no` varchar(10) DEFAULT NULL,
+  `Established_year` int(11) DEFAULT NULL,
+  `No_of_agents` int(11) NOT NULL DEFAULT 0,
+  `Agency_rating` double(2,1) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `agent`
+--
+
+CREATE TABLE `agent` (
+  `Agent_id` int(11) NOT NULL,
+  `Commission_earned` decimal(15,2) DEFAULT 0.00,
+  `Experience` int(11) DEFAULT NULL,
+  `Specialization` varchar(100) DEFAULT NULL,
+  `Agency_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Triggers `agent`
+--
+DELIMITER $$
+CREATE TRIGGER `update_agency_agents_count_after_delete` AFTER DELETE ON `agent` FOR EACH ROW BEGIN
+    DECLARE agency_count INT;
+    
+    -- Get the count of agents for the agency after the deletion
+    SELECT COUNT(*) INTO agency_count FROM Agent WHERE Agency_ID = OLD.Agency_ID;
+    
+    -- Update the No_of_Agents field in the Agency table
+    UPDATE Agency SET No_of_Agents = agency_count WHERE Agency_ID = OLD.Agency_ID;
+END
+$$
+DELIMITER ;
+DELIMITER $$
+CREATE TRIGGER `update_agency_agents_count_after_insert` AFTER INSERT ON `agent` FOR EACH ROW BEGIN
+    DECLARE agency_count INT;
+    
+    -- Get the count of agents for the agency
+    SELECT COUNT(*) INTO agency_count FROM Agent WHERE Agency_ID = NEW.Agency_ID;
+    
+    -- Update the No_of_Agents field in the Agency table
+    UPDATE Agency SET No_of_Agents = agency_count WHERE Agency_ID = NEW.Agency_ID;
+END
+$$
+DELIMITER ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `appointment`
+--
+
+CREATE TABLE `appointment` (
+  `Appointment_id` int(11) NOT NULL,
+  `Date` date DEFAULT NULL,
+  `Time` time DEFAULT NULL,
+  `Status` enum('Approved','Declined','Pending') DEFAULT NULL,
+  `Agent_id` int(11) DEFAULT NULL,
+  `Buyer_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `bids_for`
+--
+
+CREATE TABLE `bids_for` (
+  `Buyer_id` int(11) NOT NULL,
+  `Property_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `buyer`
+--
+
+CREATE TABLE `buyer` (
+  `Buyer_id` int(11) NOT NULL,
+  `Pre_approved_loan_amount` int(11) DEFAULT NULL,
+  `Employement_status` enum('Full-time','Part-time','Contract','Freelance','Internship','Unemployed') DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `buyer_preferences`
+--
+
+CREATE TABLE `buyer_preferences` (
+  `Preferences` varchar(255) NOT NULL,
+  `Buyer_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `buys_from`
+--
+
+CREATE TABLE `buys_from` (
+  `Contract_id` int(11) NOT NULL,
+  `Property_id` int(11) NOT NULL,
+  `Effective_date` date DEFAULT NULL,
+  `Agreement_type` enum('Purchase Order','Sales Contract','Lease Agreement','Other') DEFAULT NULL,
+  `Expiry_date` date DEFAULT NULL,
+  `Contract_price` int(11) DEFAULT NULL,
+  `Offer_id` int(11) DEFAULT NULL,
+  `Buyer_id` int(11) DEFAULT NULL,
+  `Agent_id` int(11) DEFAULT NULL,
+  `Status` enum('Accepted','Pending') NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `buys_from_terms`
+--
+
+CREATE TABLE `buys_from_terms` (
+  `Terms` varchar(255) NOT NULL,
+  `Contract_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `offer`
+--
+
+CREATE TABLE `offer` (
+  `Offer_id` int(11) NOT NULL,
+  `Amount` int(11) DEFAULT NULL,
+  `Offer_date` date DEFAULT NULL,
+  `Status` enum('Accepted','Declined') DEFAULT NULL,
+  `Buyer_id` int(11) DEFAULT NULL,
+  `Agent_id` int(11) DEFAULT NULL,
+  `Owner_id` int(11) DEFAULT NULL,
+  `Property_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `owner`
+--
+
+CREATE TABLE `owner` (
+  `Owner_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `owns`
+--
+
+CREATE TABLE `owns` (
+  `Owner_id` int(11) NOT NULL,
+  `Property_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pays_to`
+--
+
+CREATE TABLE `pays_to` (
+  `Transaction_id` varchar(100) NOT NULL,
+  `Contract_id` int(11) NOT NULL,
+  `Method` enum('Cash','Bank Transfer','Credit Card','Mobile Banking','Other') DEFAULT NULL,
+  `Sale_price` int(11) DEFAULT NULL,
+  `Payment_date` date DEFAULT NULL,
+  `Buyer_id` int(11) DEFAULT NULL,
+  `Agent_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `property`
+--
+
+CREATE TABLE `property` (
+  `Property_id` int(11) NOT NULL,
+  `Address` varchar(255) DEFAULT NULL,
+  `Price` int(11) DEFAULT NULL,
+  `Property_type` enum('House','Apartment','Condo','Townhouse','Land','Commercial','Other') DEFAULT NULL,
+  `Size` int(11) DEFAULT NULL,
+  `Status` enum('Added','Listed','Sold') DEFAULT NULL,
+  `Construction_year` int(11) DEFAULT NULL,
+  `Bedroom_count` int(11) DEFAULT NULL,
+  `Bathroom_count` int(11) DEFAULT NULL,
+  `Crime_rate` decimal(5,2) DEFAULT NULL,
+  `Avg_income` decimal(10,2) DEFAULT NULL,
+  `Population_density` decimal(10,2) DEFAULT NULL,
+  `Ownership_type` enum('Owned','Leased','Jointly Owned','Other') DEFAULT NULL,
+  `Agent_commission` decimal(10,2) DEFAULT NULL,
+  `Agency_id` int(11) DEFAULT NULL,
+  `Agent_id` int(11) DEFAULT NULL,
+  `Owner_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `property_amenities`
+--
+
+CREATE TABLE `property_amenities` (
+  `Amenities` varchar(255) NOT NULL,
+  `Property_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user`
+--
+
+CREATE TABLE `user` (
+  `User_id` int(11) NOT NULL,
+  `Password` varchar(20) DEFAULT NULL,
+  `Role` enum('Owner','Buyer','Agent') DEFAULT NULL,
+  `Phone` varchar(20) DEFAULT NULL,
+  `Email` varchar(255) DEFAULT NULL,
+  `Address` varchar(255) DEFAULT NULL,
+  `Date_of_birth` date DEFAULT NULL,
+  `Name` varchar(255) DEFAULT NULL,
+  `National_id` varchar(20) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user_social_links`
+--
+
+CREATE TABLE `user_social_links` (
+  `Social_links` varchar(255) NOT NULL,
+  `User_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `wishlists`
+--
+
+CREATE TABLE `wishlists` (
+  `Buyer_id` int(11) NOT NULL,
+  `Property_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `advertisement`
+--
+ALTER TABLE `advertisement`
+  ADD PRIMARY KEY (`Ad_id`),
+  ADD UNIQUE KEY `Ad_id` (`Ad_id`,`Property_id`),
+  ADD KEY `Property_id` (`Property_id`);
+
+--
+-- Indexes for table `agency`
+--
+ALTER TABLE `agency`
+  ADD PRIMARY KEY (`Agency_id`),
+  ADD UNIQUE KEY `License_no` (`License_no`);
+
+--
+-- Indexes for table `agent`
+--
+ALTER TABLE `agent`
+  ADD PRIMARY KEY (`Agent_id`),
+  ADD KEY `Agency_id` (`Agency_id`);
+
+--
+-- Indexes for table `appointment`
+--
+ALTER TABLE `appointment`
+  ADD PRIMARY KEY (`Appointment_id`),
+  ADD KEY `Agent_id` (`Agent_id`),
+  ADD KEY `Buyer_id` (`Buyer_id`);
+
+--
+-- Indexes for table `bids_for`
+--
+ALTER TABLE `bids_for`
+  ADD PRIMARY KEY (`Buyer_id`,`Property_id`),
+  ADD KEY `Property_id` (`Property_id`);
+
+--
+-- Indexes for table `buyer`
+--
+ALTER TABLE `buyer`
+  ADD PRIMARY KEY (`Buyer_id`);
+
+--
+-- Indexes for table `buyer_preferences`
+--
+ALTER TABLE `buyer_preferences`
+  ADD PRIMARY KEY (`Preferences`,`Buyer_id`),
+  ADD KEY `Buyer_id` (`Buyer_id`);
+
+--
+-- Indexes for table `buys_from`
+--
+ALTER TABLE `buys_from`
+  ADD PRIMARY KEY (`Contract_id`),
+  ADD KEY `Buyer_id` (`Buyer_id`),
+  ADD KEY `Agent_id` (`Agent_id`),
+  ADD KEY `buys_from_ibfk_3` (`Offer_id`),
+  ADD KEY `buys_from_ibfk_4` (`Property_id`);
+
+--
+-- Indexes for table `buys_from_terms`
+--
+ALTER TABLE `buys_from_terms`
+  ADD PRIMARY KEY (`Terms`,`Contract_id`),
+  ADD KEY `Contract_id` (`Contract_id`);
+
+--
+-- Indexes for table `offer`
+--
+ALTER TABLE `offer`
+  ADD PRIMARY KEY (`Offer_id`),
+  ADD KEY `Buyer_id` (`Buyer_id`),
+  ADD KEY `offer_ibfk_2` (`Agent_id`),
+  ADD KEY `offer_ibfk_3` (`Owner_id`),
+  ADD KEY `offer_ibfk_4` (`Property_id`);
+
+--
+-- Indexes for table `owner`
+--
+ALTER TABLE `owner`
+  ADD PRIMARY KEY (`Owner_id`);
+
+--
+-- Indexes for table `owns`
+--
+ALTER TABLE `owns`
+  ADD PRIMARY KEY (`Owner_id`,`Property_id`),
+  ADD KEY `Property_id` (`Property_id`);
+
+--
+-- Indexes for table `pays_to`
+--
+ALTER TABLE `pays_to`
+  ADD PRIMARY KEY (`Transaction_id`),
+  ADD KEY `Buyer_id` (`Buyer_id`),
+  ADD KEY `Agent_id` (`Agent_id`),
+  ADD KEY `pays_to_ibfk_3` (`Contract_id`);
+
+--
+-- Indexes for table `property`
+--
+ALTER TABLE `property`
+  ADD PRIMARY KEY (`Property_id`),
+  ADD KEY `Agent_id` (`Agent_id`),
+  ADD KEY `Owner_id` (`Owner_id`),
+  ADD KEY `property_ibfk_3` (`Agency_id`);
+
+--
+-- Indexes for table `property_amenities`
+--
+ALTER TABLE `property_amenities`
+  ADD PRIMARY KEY (`Amenities`,`Property_id`),
+  ADD KEY `Property_id` (`Property_id`);
+
+--
+-- Indexes for table `user`
+--
+ALTER TABLE `user`
+  ADD PRIMARY KEY (`User_id`);
+
+--
+-- Indexes for table `user_social_links`
+--
+ALTER TABLE `user_social_links`
+  ADD PRIMARY KEY (`Social_links`,`User_id`),
+  ADD KEY `User_id` (`User_id`);
+
+--
+-- Indexes for table `wishlists`
+--
+ALTER TABLE `wishlists`
+  ADD PRIMARY KEY (`Buyer_id`,`Property_id`),
+  ADD KEY `Property_id` (`Property_id`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `advertisement`
+--
+ALTER TABLE `advertisement`
+  MODIFY `Ad_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `agency`
+--
+ALTER TABLE `agency`
+  MODIFY `Agency_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `appointment`
+--
+ALTER TABLE `appointment`
+  MODIFY `Appointment_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `buys_from`
+--
+ALTER TABLE `buys_from`
+  MODIFY `Contract_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `offer`
+--
+ALTER TABLE `offer`
+  MODIFY `Offer_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `property`
+--
+ALTER TABLE `property`
+  MODIFY `Property_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `user`
+--
+ALTER TABLE `user`
+  MODIFY `User_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `advertisement`
+--
+ALTER TABLE `advertisement`
+  ADD CONSTRAINT `advertisement_ibfk_1` FOREIGN KEY (`Property_id`) REFERENCES `property` (`Property_id`);
+
+--
+-- Constraints for table `agent`
+--
+ALTER TABLE `agent`
+  ADD CONSTRAINT `agent_ibfk_1` FOREIGN KEY (`Agent_id`) REFERENCES `user` (`User_id`),
+  ADD CONSTRAINT `agent_ibfk_2` FOREIGN KEY (`Agency_id`) REFERENCES `agency` (`Agency_id`);
+
+--
+-- Constraints for table `appointment`
+--
+ALTER TABLE `appointment`
+  ADD CONSTRAINT `appointment_ibfk_1` FOREIGN KEY (`Agent_id`) REFERENCES `agent` (`Agent_id`),
+  ADD CONSTRAINT `appointment_ibfk_2` FOREIGN KEY (`Buyer_id`) REFERENCES `buyer` (`Buyer_id`);
+
+--
+-- Constraints for table `bids_for`
+--
+ALTER TABLE `bids_for`
+  ADD CONSTRAINT `bids_for_ibfk_1` FOREIGN KEY (`Buyer_id`) REFERENCES `buyer` (`Buyer_id`),
+  ADD CONSTRAINT `bids_for_ibfk_2` FOREIGN KEY (`Property_id`) REFERENCES `property` (`Property_id`);
+
+--
+-- Constraints for table `buyer`
+--
+ALTER TABLE `buyer`
+  ADD CONSTRAINT `buyer_ibfk_1` FOREIGN KEY (`Buyer_id`) REFERENCES `user` (`User_id`);
+
+--
+-- Constraints for table `buyer_preferences`
+--
+ALTER TABLE `buyer_preferences`
+  ADD CONSTRAINT `buyer_preferences_ibfk_1` FOREIGN KEY (`Buyer_id`) REFERENCES `buyer` (`Buyer_id`);
+
+--
+-- Constraints for table `buys_from`
+--
+ALTER TABLE `buys_from`
+  ADD CONSTRAINT `buys_from_ibfk_1` FOREIGN KEY (`Buyer_id`) REFERENCES `buyer` (`Buyer_id`),
+  ADD CONSTRAINT `buys_from_ibfk_2` FOREIGN KEY (`Agent_id`) REFERENCES `agent` (`Agent_id`),
+  ADD CONSTRAINT `buys_from_ibfk_3` FOREIGN KEY (`Offer_id`) REFERENCES `offer` (`Offer_id`),
+  ADD CONSTRAINT `buys_from_ibfk_4` FOREIGN KEY (`Property_id`) REFERENCES `property` (`Property_id`);
+
+--
+-- Constraints for table `buys_from_terms`
+--
+ALTER TABLE `buys_from_terms`
+  ADD CONSTRAINT `buys_from_terms_ibfk_1` FOREIGN KEY (`Contract_id`) REFERENCES `buys_from` (`Contract_id`);
+
+--
+-- Constraints for table `offer`
+--
+ALTER TABLE `offer`
+  ADD CONSTRAINT `offer_ibfk_1` FOREIGN KEY (`Buyer_id`) REFERENCES `buyer` (`Buyer_id`),
+  ADD CONSTRAINT `offer_ibfk_2` FOREIGN KEY (`Agent_id`) REFERENCES `agent` (`Agent_id`),
+  ADD CONSTRAINT `offer_ibfk_3` FOREIGN KEY (`Owner_id`) REFERENCES `owner` (`Owner_id`),
+  ADD CONSTRAINT `offer_ibfk_4` FOREIGN KEY (`Property_id`) REFERENCES `property` (`Property_id`);
+
+--
+-- Constraints for table `owner`
+--
+ALTER TABLE `owner`
+  ADD CONSTRAINT `owner_ibfk_1` FOREIGN KEY (`Owner_id`) REFERENCES `user` (`User_id`);
+
+--
+-- Constraints for table `owns`
+--
+ALTER TABLE `owns`
+  ADD CONSTRAINT `owns_ibfk_1` FOREIGN KEY (`Owner_id`) REFERENCES `owner` (`Owner_id`),
+  ADD CONSTRAINT `owns_ibfk_2` FOREIGN KEY (`Property_id`) REFERENCES `property` (`Property_id`);
+
+--
+-- Constraints for table `pays_to`
+--
+ALTER TABLE `pays_to`
+  ADD CONSTRAINT `pays_to_ibfk_1` FOREIGN KEY (`Buyer_id`) REFERENCES `buyer` (`Buyer_id`),
+  ADD CONSTRAINT `pays_to_ibfk_2` FOREIGN KEY (`Agent_id`) REFERENCES `agent` (`Agent_id`),
+  ADD CONSTRAINT `pays_to_ibfk_3` FOREIGN KEY (`Contract_id`) REFERENCES `buys_from` (`Contract_id`);
+
+--
+-- Constraints for table `property`
+--
+ALTER TABLE `property`
+  ADD CONSTRAINT `property_ibfk_1` FOREIGN KEY (`Agent_id`) REFERENCES `agent` (`Agent_id`),
+  ADD CONSTRAINT `property_ibfk_2` FOREIGN KEY (`Owner_id`) REFERENCES `owner` (`Owner_id`),
+  ADD CONSTRAINT `property_ibfk_3` FOREIGN KEY (`Agency_id`) REFERENCES `agency` (`Agency_id`);
+
+--
+-- Constraints for table `property_amenities`
+--
+ALTER TABLE `property_amenities`
+  ADD CONSTRAINT `property_amenities_ibfk_1` FOREIGN KEY (`Property_id`) REFERENCES `property` (`Property_id`);
+
+--
+-- Constraints for table `user_social_links`
+--
+ALTER TABLE `user_social_links`
+  ADD CONSTRAINT `user_social_links_ibfk_1` FOREIGN KEY (`User_id`) REFERENCES `user` (`User_id`);
+
+--
+-- Constraints for table `wishlists`
+--
+ALTER TABLE `wishlists`
+  ADD CONSTRAINT `wishlists_ibfk_1` FOREIGN KEY (`Buyer_id`) REFERENCES `buyer` (`Buyer_id`),
+  ADD CONSTRAINT `wishlists_ibfk_2` FOREIGN KEY (`Property_id`) REFERENCES `property` (`Property_id`);
+COMMIT;

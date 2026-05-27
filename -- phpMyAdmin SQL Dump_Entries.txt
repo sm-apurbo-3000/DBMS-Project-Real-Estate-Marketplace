@@ -1,0 +1,39 @@
+INSERT INTO Agency(
+    NAME,
+    Address,
+    License_no,
+    Established_year,
+    Agency_rating
+)
+VALUES(
+    'Golden Properties',
+    'House #45, Road #5, Gulshan, Dhaka',
+    'GP001',
+    2008,
+    4.4
+),(
+    'Dhaka Realty',
+    'Apartment #3A, Building #12, Dhanmondi, Dhaka',
+    'DR002',
+    2012,
+    4.1
+),(
+    'Chittagong Homes',
+    'Flat #202, Tower #3, CDA Avenue, Chittagong',
+    'CH003',
+    2005,
+    4.7
+),(
+    'Rajshahi Realty',
+    'House #10, Block #B, Laxmipur, Rajshahi',
+    'RR004',
+    2016,
+    4.6
+),(
+    'Sylhet Estates',
+    'Floor #5, Sylhet Tower, Zindabazar, Sylhet',
+    'SE005',
+    2010,
+    4.9
+);
+
